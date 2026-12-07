@@ -89,12 +89,20 @@
   box-sizing: border-box;
 }
 
+html {
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   background: var(--bg);
   color: var(--ink);
   line-height: 1.5;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -106,6 +114,8 @@ button, input, select, textarea {
 button {
   cursor: pointer;
   user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -319,8 +329,10 @@ small {
 /* ==================== SHELL & SIDEBAR ==================== */
 .shell {
   display: grid;
-  grid-template-columns: 244px 1fr;
+  grid-template-columns: 244px minmax(0, 1fr);
   min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
 }
 
 .sidebar {
@@ -333,6 +345,8 @@ small {
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
   z-index: 20;
   box-shadow: 4px 0 24px rgba(15, 23, 42, 0.12);
 }
@@ -473,6 +487,18 @@ small {
   min-width: 0;
 }
 
+.account > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.account strong,
+.account small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .account.big {
   margin-bottom: 14px;
 }
@@ -546,28 +572,33 @@ small {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .topbar {
-  padding: 14px clamp(14px, 2.4vw, 32px) 6px;
+  padding: 14px clamp(12px, 2.4vw, 32px) 6px;
   width: 100%;
+  min-width: 0;
 }
 
 .topbar-inner {
   max-width: 1580px;
   margin: 0 auto;
   width: 100%;
+  min-width: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .topbar-left, .topbar-right {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 
 .mobile-menu-btn {
@@ -681,8 +712,9 @@ small {
 }
 
 main {
-  padding: 10px clamp(14px, 2.4vw, 32px) 36px;
+  padding: 10px clamp(12px, 2.4vw, 32px) 36px;
   min-width: 0;
+  width: 100%;
   flex: 1;
 }
 
@@ -693,11 +725,12 @@ main {
   max-width: 1580px;
   margin: 0 auto;
   width: 100%;
+  min-width: 0;
 }
 
 .page.narrow {
-  max-width: 680px;
-  margin: 0;
+  max-width: 720px;
+  margin: 0 auto;
 }
 
 .page-head {
@@ -961,7 +994,7 @@ main {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 284px;
+  width: min(284px, calc(100vw - 24px));
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -1034,8 +1067,10 @@ main {
 /* ==================== 3 KPI BOXES ==================== */
 .kpi-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
+  width: 100%;
+  min-width: 0;
 }
 
 .kpi-box {
@@ -1044,6 +1079,7 @@ main {
   display: flex;
   align-items: center;
   gap: 16px;
+  min-width: 0;
   box-shadow: var(--shadow);
   position: relative;
   overflow: hidden;
@@ -1103,6 +1139,7 @@ main {
 .kpi-info {
   position: relative;
   z-index: 2;
+  min-width: 0;
 }
 
 .kpi-info strong {
@@ -1110,6 +1147,14 @@ main {
   font-weight: 700;
   line-height: 1.1;
   display: block;
+}
+
+.kpi-sub-val {
+  display: inline;
+  font-size: 0.95rem;
+  font-weight: 600;
+  opacity: 0.75;
+  color: inherit;
 }
 
 .kpi-info span {
@@ -1164,6 +1209,7 @@ main {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  min-width: 0;
 }
 
 .card {
@@ -1171,6 +1217,8 @@ main {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 20px;
+  min-width: 0;
+  max-width: 100%;
   box-shadow: var(--shadow);
 }
 
@@ -1185,6 +1233,7 @@ main {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 14px;
 }
@@ -1324,6 +1373,8 @@ main {
   border-radius: var(--radius-sm);
   padding: 3px;
   gap: 3px;
+  max-width: 100%;
+  flex-wrap: wrap;
 }
 
 .segmented button {
@@ -1655,7 +1706,7 @@ main {
 /* ==================== MINI CALENDAR & WEEKLY STATS ==================== */
 .mini-cal {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
 }
 
@@ -1673,8 +1724,8 @@ main {
 }
 
 .mini-cal-d {
-  width: 36px;
-  height: 36px;
+  width: min(36px, 100%);
+  aspect-ratio: 1;
   margin: 0 auto;
   border: 0;
   background: transparent;
@@ -1789,8 +1840,10 @@ main {
 /* ==================== FULL CALENDAR PAGE ==================== */
 .cal {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
+  width: 100%;
+  min-width: 0;
 }
 
 .cal-h {
@@ -1799,6 +1852,7 @@ main {
   font-size: 0.82rem;
   font-weight: 700;
   padding: 6px 0;
+  min-width: 0;
 }
 
 .cal-d {
@@ -1808,6 +1862,8 @@ main {
   border-radius: var(--radius-sm);
   padding: 8px;
   font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2291,7 +2347,7 @@ main {
 /* 1. Standard Laptop (<= 1280px) */
 @media (max-width: 1280px) {
   .shell {
-    grid-template-columns: 228px 1fr;
+    grid-template-columns: 228px minmax(0, 1fr);
   }
   .grid-dashboard {
     grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
@@ -2301,10 +2357,10 @@ main {
 /* 2. Tablet Landscape & Small Laptop (<= 1024px) */
 @media (max-width: 1024px) {
   .shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .workspace {
-    padding-bottom: 76px;
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
   }
   .mobile-menu-btn {
     display: grid;
@@ -2328,8 +2384,9 @@ main {
     top: 0;
     left: 0;
     bottom: 0;
-    width: 268px;
+    width: min(268px, 82vw);
     height: 100vh;
+    height: 100dvh;
     z-index: 60;
     transform: translateX(-105%);
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -2342,18 +2399,20 @@ main {
     bottom: 0;
     left: 0;
     right: 0;
-    height: 64px;
+    height: calc(64px + env(safe-area-inset-bottom, 0px));
     background: var(--surface);
     border-top: 1px solid var(--line);
-    display: flex;
-    justify-content: space-around;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     align-items: center;
-    padding: 4px 8px;
+    gap: 2px;
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom, 0px));
     z-index: 40;
     box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.12);
   }
   .mobile-bottom-nav button {
-    flex: 1;
+    min-width: 0;
+    height: 50px;
     border: 0;
     background: transparent;
     color: var(--muted);
@@ -2362,21 +2421,29 @@ main {
     align-items: center;
     justify-content: center;
     gap: 3px;
-    padding: 6px 4px;
+    padding: 4px 2px;
     border-radius: 10px;
-    font-size: 0.73rem;
+    font-size: 0.7rem;
     font-weight: 600;
+  }
+  .mobile-bottom-nav button span {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.15;
   }
   .mobile-bottom-nav button.active {
     color: var(--accent);
     background: var(--accent-soft);
   }
   .grid-dashboard, .grid-2, .grid-cal, .skeleton-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .grid-dashboard > .stack {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
   /* Login responsive */
@@ -2385,7 +2452,7 @@ main {
     overflow-y: auto;
   }
   .login-container {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     max-width: 520px;
     gap: 28px;
   }
@@ -2405,7 +2472,7 @@ main {
 /* 3. Tablet Portrait & Large Phones (<= 768px) */
 @media (max-width: 768px) {
   .kpi-row, .kpis, .skeleton-kpis {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
   .kpi-box {
@@ -2423,7 +2490,7 @@ main {
     font-size: 0.8rem;
   }
   .grid-dashboard > .stack {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .hero-banner {
     padding: 18px 20px;
@@ -2454,21 +2521,48 @@ main {
 
 /* 4. Mobile Phones (<= 640px) */
 @media (max-width: 640px) {
+  h1 {
+    font-size: 1.3rem;
+  }
+  h2 {
+    font-size: 0.98rem;
+  }
   .workspace {
     padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
   }
   .mobile-bottom-nav {
     height: calc(62px + env(safe-area-inset-bottom, 0px));
-    padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+  }
+  .mobile-bottom-nav button {
+    font-size: 0.67rem;
   }
   .topbar {
     padding: 10px 12px 4px;
+  }
+  .topbar-inner {
+    gap: 8px;
+  }
+  .topbar-left, .topbar-right {
+    gap: 8px;
   }
   main {
     padding: 8px 12px 24px;
   }
   .page {
     gap: 12px;
+  }
+  .page-head {
+    gap: 10px;
+  }
+  .page-head .toolbar {
+    width: 100%;
+  }
+  .page-head .toolbar .btn:not(.icon-only) {
+    flex: 1;
+    min-height: 38px;
+    padding: 7px 10px;
+    font-size: 0.83rem;
   }
   .mobile-brand strong {
     display: none;
@@ -2521,13 +2615,19 @@ main {
   .hero-weather-card {
     width: 100%;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
     border-radius: 12px;
     padding: 7px 12px;
   }
+  .hero-weather-meta {
+    padding-left: 0;
+    border-left: 0;
+  }
 
-  /* 3 Thẻ KPI nằm ngang 3 cột gọn đẹp thay vì xếp chồng chiếm nửa màn hình */
+  /* 3 Thẻ KPI nằm ngang 3 cột gọn đẹp cho Dashboard/Statistics */
   .kpi-row, .kpis, .skeleton-kpis {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
   .kpi-box {
@@ -2547,11 +2647,11 @@ main {
     height: 18px;
   }
   .kpi-info strong {
-    font-size: 1.3rem;
+    font-size: 1.25rem;
   }
   .kpi-info span {
     font-size: 0.72rem;
-    line-height: 1.2;
+    line-height: 1.25;
     display: block;
   }
   .kpi-watermark {
@@ -2560,14 +2660,46 @@ main {
     opacity: 0.65;
   }
 
-  /* Danh sách công việc gọn gàng trên mobile */
+  /* KPI trang Chấm công có text dài -> 2 thẻ trên + 1 thẻ ngang bên dưới */
+  .att-kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .att-kpi-row .kpi-box:nth-child(3) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+
+  /* Danh sách công việc & lịch gọn gàng trên mobile */
   .card {
     padding: 14px;
     border-radius: 14px;
   }
+  .cal {
+    gap: 4px;
+  }
+  .cal-h {
+    font-size: 0.74rem;
+    padding: 4px 0;
+  }
+  .cal-d {
+    padding: 4px 2px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+  }
+  .cal.week .cal-d {
+    min-height: 74px;
+  }
+  .dots b {
+    width: 5px;
+    height: 5px;
+  }
   .task {
     display: grid;
-    grid-template-columns: 24px 1fr auto;
+    grid-template-columns: 24px minmax(0, 1fr) auto;
     align-items: start;
     gap: 8px 10px;
     padding: 12px 4px;
@@ -2596,6 +2728,31 @@ main {
     background: var(--surface-alt);
     border: 1px solid var(--line);
   }
+  .filter-input {
+    min-width: 0;
+    width: 100%;
+  }
+  .filter-select {
+    width: 100%;
+  }
+  .bars {
+    gap: 6px;
+    height: 156px;
+  }
+  .bar small {
+    font-size: 0.7rem;
+  }
+
+  /* Ngăn iOS Safari tự zoom khi bấm vào ô nhập liệu */
+  input[type='text'],
+  input[type='search'],
+  input[type='date'],
+  input[type='time'],
+  input[type='number'],
+  select,
+  textarea {
+    font-size: 16px;
+  }
 
   /* Modal Thêm/Sửa việc gọn trên 1 màn hình, không bị thanh Safari che mất nút Lưu */
   .overlay {
@@ -2613,13 +2770,12 @@ main {
     gap: 10px;
   }
   .modal input, .modal select, .modal textarea {
-    min-height: 38px;
+    min-height: 40px;
     padding: 6px 10px;
-    font-size: 0.9rem;
   }
   .row-datetime {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
   .row-datetime .field-date {
@@ -2627,12 +2783,12 @@ main {
   }
   .row-selects {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
   .row-selects select {
     padding: 6px;
-    font-size: 0.82rem;
+    font-size: 0.85rem;
   }
   .modal-foot {
     margin-top: 2px;
@@ -2642,18 +2798,64 @@ main {
     flex: 1;
     min-height: 42px;
   }
+  .login-showcase {
+    padding: 20px 14px;
+    min-height: 100dvh;
+  }
   .login-card-modern {
-    padding: 30px 22px 24px;
+    padding: 28px 20px 22px;
+    border-radius: 20px;
   }
   .login-headline {
-    font-size: 1.75rem;
+    font-size: clamp(1.55rem, 6.2vw, 2rem);
+  }
+  .login-features {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    text-align: left;
   }
 }
 
-/* 5. Compact Mobile Phones (<= 380px) */
+/* 5. Compact Mobile Phones & Narrow App Windows (<= 420px) */
+@media (max-width: 420px) {
+  .topbar {
+    padding: 8px 10px 4px;
+  }
+  main {
+    padding: 8px 10px 22px;
+  }
+  .mobile-menu-btn,
+  .notif-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .mobile-brand {
+    display: none;
+  }
+  .theme-switch button {
+    width: 30px;
+    height: 30px;
+  }
+  .top-add-btn {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 0.8rem;
+  }
+  .segmented {
+    width: 100%;
+  }
+  .segmented button {
+    flex: 1;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+  }
+}
+
 @media (max-width: 380px) {
   .row-selects {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .weekly-body {
     flex-direction: column;
@@ -2661,6 +2863,9 @@ main {
   }
   .ring {
     margin: 0 auto;
+  }
+  .login-features {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2684,7 +2889,7 @@ main {
 
 .attendance-hero {
   display: grid;
-  grid-template-columns: 1.05fr 1.25fr;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr);
   gap: 24px;
   align-items: center;
   background: linear-gradient(135deg, var(--surface) 0%, var(--surface-alt) 100%);
@@ -2697,6 +2902,7 @@ main {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 .att-live-clock-wrap {
@@ -2762,11 +2968,12 @@ main {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
 .att-today-steps {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -2775,6 +2982,7 @@ main {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 12px 14px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -2929,6 +3137,14 @@ main {
   text-overflow: ellipsis;
 }
 
+.att-badge-short {
+  display: none;
+}
+
+.att-badge-full {
+  display: inline;
+}
+
 .att-cal-cell.att-full:not(.sel) {
   background: var(--low-bg);
   border-color: rgba(16, 185, 129, 0.35);
@@ -2981,7 +3197,7 @@ main {
 /* Hộp đánh giá công & Form chỉnh sửa */
 .att-eval-summary {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   background: var(--surface-alt);
   border: 1px solid var(--line);
@@ -3060,7 +3276,7 @@ main {
 
 .att-time-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -3086,7 +3302,77 @@ main {
 /* Bảng thống kê lịch sử chấm công */
 .att-table-wrap {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.att-mobile-list {
+  display: none;
+}
+
+.att-mobile-item {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.att-mobile-item.active-row {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.att-mobile-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.att-mobile-date {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.att-mobile-date strong {
+  font-size: 0.94rem;
+}
+
+.att-mobile-date span {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.att-mobile-item-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+}
+
+.att-mobile-times {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.att-mobile-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  border-top: 1px dashed var(--line);
+  padding-top: 6px;
+  word-break: break-word;
 }
 
 .att-table {
@@ -3211,16 +3497,67 @@ main {
   box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
+.workconfig-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-bottom: 6px;
+}
+
 .workconfig-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 12px;
 }
 
 @media (max-width: 960px) {
   .attendance-hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .att-table-wrap {
+    display: none;
+  }
+  .att-mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .att-legend {
+    gap: 8px 12px;
+    font-size: 0.74rem;
+  }
+  .att-cal-cell {
+    padding: 4px 2px;
+    gap: 2px;
+  }
+  .att-cell-day {
+    font-size: 0.82rem;
+  }
+  .att-cell-badge {
+    font-size: 0.6rem;
+    padding: 1px 4px;
+  }
+  .att-badge-full {
+    display: none;
+  }
+  .att-badge-short {
+    display: inline;
+  }
+  .workdays-selector {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .workday-chip {
+    min-width: 0;
+    padding: 0;
+    font-size: 0.8rem;
   }
 }
 
@@ -3229,20 +3566,59 @@ main {
     font-size: 2rem;
   }
   .att-today-steps {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
   .att-step-box {
-    padding: 9px 8px;
+    padding: 10px;
   }
   .att-step-box strong {
-    font-size: 1rem;
+    font-size: 1.08rem;
   }
-  .att-cell-badge {
-    font-size: 0.58rem;
-    padding: 1px 3px;
+  .att-today-steps .att-step-box:nth-child(3) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+  .att-today-steps .att-step-box:nth-child(3) .att-mini-tag {
+    align-self: center;
   }
   .att-eval-summary {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .att-eval-summary .att-eval-item:nth-child(3) {
+    grid-column: 1 / -1;
+    padding-top: 6px;
+    border-top: 1px dashed var(--line);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .att-checkin-btn,
+  .att-checkout-btn,
+  .att-update-checkout-btn {
+    font-size: 0.9rem;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 380px) {
+  .att-time-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workconfig-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .att-kpi-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .att-kpi-row .kpi-box {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
   }
 }

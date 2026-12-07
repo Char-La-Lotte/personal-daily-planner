@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Droplets, MapPin, Navigation, RefreshCw, Wind } from 'lucide-react'
 
 const CITIES = [
@@ -109,10 +109,15 @@ function useSharedWeather() {
 }
 
 export function WeatherSvgIcon({ type = 'partly', size = 34 }) {
+  const uid = useId()
+  const sunId = `wSun-${uid}`
+  const cloudRainId = `wCloudRain-${uid}`
+  const cloudId = `wCloud-${uid}`
+
   if (type === 'clear') {
     return (
       <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <circle cx="24" cy="24" r="12" fill="url(#wSun)" />
+        <circle cx="24" cy="24" r="12" fill={`url(#${sunId})`} />
         <g stroke="#FACC15" strokeWidth="3" strokeLinecap="round">
           <line x1="24" y1="4" x2="24" y2="8" />
           <line x1="24" y1="40" x2="24" y2="44" />
@@ -124,7 +129,7 @@ export function WeatherSvgIcon({ type = 'partly', size = 34 }) {
           <line x1="12.7" y1="35.3" x2="9.8" y2="38.2" />
         </g>
         <defs>
-          <linearGradient id="wSun" x1="12" y1="12" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+          <linearGradient id={sunId} x1="12" y1="12" x2="36" y2="36" gradientUnits="userSpaceOnUse">
             <stop stopColor="#FEF08A" />
             <stop offset="1" stopColor="#F59E0B" />
           </linearGradient>
@@ -138,7 +143,7 @@ export function WeatherSvgIcon({ type = 'partly', size = 34 }) {
       <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
         <path
           d="M14 31H34C38.4 31 42 27.4 42 23C42 18.9 38.9 15.5 34.9 15.1C33.4 9.9 28.6 6 23 6C16.1 6 10.5 11.6 10.5 18.5C10.5 18.8 10.5 19.1 10.6 19.4C7.9 20.5 6 23.1 6 26.2C6 28.9 8.1 31 10.8 31H14Z"
-          fill="url(#wCloudRain)"
+          fill={`url(#${cloudRainId})`}
         />
         {type === 'storm' ? (
           <path d="M25 28L19 37H25L23 45L31 35H25L25 28Z" fill="#FACC15" />
@@ -150,7 +155,7 @@ export function WeatherSvgIcon({ type = 'partly', size = 34 }) {
           </g>
         )}
         <defs>
-          <linearGradient id="wCloudRain" x1="8" y1="8" x2="40" y2="31" gradientUnits="userSpaceOnUse">
+          <linearGradient id={cloudRainId} x1="8" y1="8" x2="40" y2="31" gradientUnits="userSpaceOnUse">
             <stop stopColor="#E2E8F0" />
             <stop offset="1" stopColor="#94A3B8" />
           </linearGradient>
@@ -177,10 +182,10 @@ export function WeatherSvgIcon({ type = 'partly', size = 34 }) {
       <circle cx="19" cy="18" r="9" fill="#FACC15" />
       <path
         d="M16 35H35C38.9 35 42 31.9 42 28C42 24.3 39.2 21.3 35.6 21C34.2 16.4 30 13 25 13C18.9 13 14 17.9 14 24C14 24.3 14 24.6 14.1 24.9C11.7 25.8 10 28.1 10 30.8C10 33.1 11.9 35 14.2 35H16Z"
-        fill="url(#wCloud)"
+        fill={`url(#${cloudId})`}
       />
       <defs>
-        <linearGradient id="wCloud" x1="12" y1="14" x2="40" y2="35" gradientUnits="userSpaceOnUse">
+        <linearGradient id={cloudId} x1="12" y1="14" x2="40" y2="35" gradientUnits="userSpaceOnUse">
           <stop stopColor="#FFFFFF" />
           <stop offset="1" stopColor="#CBD5E1" />
         </linearGradient>

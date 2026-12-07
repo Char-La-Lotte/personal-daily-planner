@@ -135,9 +135,9 @@ export default function Settings({
 
       {/* CẤU HÌNH NGÀY LÀM VIỆC & CHẤM CÔNG */}
       <section className="card fade-up delay-1">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 6 }}>
+        <div className="workconfig-head">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Briefcase size={19} style={{ color: 'var(--accent)' }} />
+            <Briefcase size={19} style={{ color: 'var(--accent)', flexShrink: 0 }} />
             <h2 style={{ margin: 0 }}>Cấu hình ngày làm việc & Chấm công</h2>
           </div>
           <span className="workconfig-summary-pill">
