@@ -52,6 +52,7 @@ export default function Settings({
       breakHours: Math.max(0, Number(cfgForm.breakHours) || 0),
       targetWorkHours: Math.max(1, Number(cfgForm.targetWorkHours) || 8),
       gracePeriodMinutes: Math.max(0, Number(cfgForm.gracePeriodMinutes) || 0),
+      autoSyncToCalendar: cfgForm.autoSyncToCalendar !== false,
     })
     setCfgMsg('Đã lưu cấu hình ngày và ca làm việc thành công!')
     setTimeout(() => setCfgMsg(''), 3000)
@@ -223,6 +224,22 @@ export default function Settings({
               />
             </label>
           </div>
+
+          <label className="att-toggle-row">
+            <input
+              type="checkbox"
+              checked={cfgForm.autoSyncToCalendar !== false}
+              onChange={(e) =>
+                setCfgForm((p) => ({ ...p, autoSyncToCalendar: e.target.checked }))
+              }
+            />
+            <span>
+              <strong>Tự động thêm vào Lịch tháng khi điểm danh</strong>
+              <small>
+                Mỗi lần chấm công vào/ra hoặc cập nhật ghi chú sẽ tự động tạo/cập nhật công việc tương ứng trên Lịch tháng và Trang chủ.
+              </small>
+            </span>
+          </label>
 
           <div className="toolbar" style={{ marginTop: 14 }}>
             <button type="submit" className="btn primary">

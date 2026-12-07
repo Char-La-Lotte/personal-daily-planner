@@ -4,7 +4,9 @@ import {
   serverTimestamp, setDoc, updateDoc,
 } from 'firebase/firestore'
 import { db } from './firebase'
-import { DEFAULT_WORK_CONFIG, evaluateAttendance } from './utils'
+import {
+  DEFAULT_WORK_CONFIG, attendanceTaskId, buildAttendanceTask, evaluateAttendance,
+} from './utils'
 
 export function useTheme() {
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light')
@@ -113,6 +115,30 @@ export function useTasks(uid) {
     }).catch((e) => console.warn('Firestore update skipped:', e?.code || e?.message))
   }
 
+  const upsert = async (id, data) => {
+    const existing = tasksRef.current.find((item) => item.id === id)
+    const now = Date.now()
+    const nextTask = existing
+      ? { ...existing, ...data, id, updatedAt: now }
+      : { id, ...data, createdAt: now, updatedAt: now }
+    const next = existing
+      ? tasksRef.current.map((item) => (item.id === id ? nextTask : item))
+      : [...tasksRef.current, nextTask]
+    tasksRef.current = next
+    setTasks(next)
+    saveLocalTasks(uid, next)
+
+    setDoc(
+      doc(db, 'users', uid, 'tasks', id),
+      {
+        ...data,
+        ...(existing ? {} : { createdAt: serverTimestamp() }),
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    ).catch((e) => console.warn('Firestore upsert skipped:', e?.code || e?.message))
+  }
+
   const remove = async (id) => {
     const next = tasksRef.current.filter((item) => item.id !== id)
     tasksRef.current = next
@@ -124,7 +150,7 @@ export function useTasks(uid) {
     )
   }
 
-  return { tasks, loading, dbError, add, update, remove }
+  return { tasks, loading, dbError, add, update, upsert, remove }
 }
 
 function loadLocalWorkConfig(uid) {
@@ -161,7 +187,7 @@ function saveLocalAttendance(uid, map) {
   }
 }
 
-export function useAttendance(uid) {
+export function useAttendance(uid, taskSync = null) {
   const [workConfig, setWorkConfig] = useState(() =>
     uid ? loadLocalWorkConfig(uid) : DEFAULT_WORK_CONFIG
   )
@@ -170,6 +196,8 @@ export function useAttendance(uid) {
   recordsRef.current = records
   const configRef = useRef(workConfig)
   configRef.current = workConfig
+  const taskSyncRef = useRef(taskSync)
+  taskSyncRef.current = taskSync
 
   useEffect(() => {
     if (!uid) return
@@ -245,6 +273,16 @@ export function useAttendance(uid) {
       },
       { merge: true }
     ).catch((e) => console.warn('Firestore attendance save skipped:', e?.code || e?.message))
+
+    // Tự động đồng bộ bản ghi chấm công sang Lịch tháng (tasks)
+    if (configRef.current.autoSyncToCalendar !== false && taskSyncRef.current?.upsertTask) {
+      const taskData = buildAttendanceTask(fullRecord)
+      if (taskData) {
+        await taskSyncRef.current.upsertTask(attendanceTaskId(date), taskData)
+      }
+    }
+
+    return fullRecord
   }
 
   const removeRecord = async (date) => {
@@ -257,6 +295,23 @@ export function useAttendance(uid) {
     deleteDoc(doc(db, 'users', uid, 'attendance', date)).catch((e) =>
       console.warn('Firestore attendance delete skipped:', e?.code || e?.message)
     )
+
+    if (taskSyncRef.current?.removeTask) {
+      await taskSyncRef.current.removeTask(attendanceTaskId(date))
+    }
+  }
+
+  const syncRecordsToCalendar = async (list) => {
+    if (!taskSyncRef.current?.upsertTask) return 0
+    let synced = 0
+    for (const rec of list) {
+      const taskData = buildAttendanceTask(rec)
+      if (taskData) {
+        await taskSyncRef.current.upsertTask(attendanceTaskId(rec.date), taskData)
+        synced++
+      }
+    }
+    return synced
   }
 
   return {
@@ -265,5 +320,6 @@ export function useAttendance(uid) {
     updateWorkConfig,
     upsertRecord,
     removeRecord,
+    syncRecordsToCalendar,
   }
 }

@@ -1576,6 +1576,17 @@ main {
   font-weight: 500;
 }
 
+.att-source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--low-bg);
+  color: var(--low);
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
 .task-actions {
   display: flex;
   align-items: center;
@@ -3032,6 +3043,123 @@ main {
 .att-mini-tag.muted {
   background: var(--line-soft);
   color: var(--muted);
+}
+
+.att-quick-note-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.att-quick-note-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.att-quick-note-input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px 8px 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.att-quick-note-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.att-sync-hint {
+  margin: -4px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.att-sync-hint svg {
+  color: var(--low);
+  flex-shrink: 0;
+}
+
+.att-quick-toast {
+  margin: -2px 0 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--low-bg);
+  color: var(--low);
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+
+.att-quick-toast-link {
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  color: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.att-sync-cal-btn {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: var(--low-bg);
+  color: var(--low);
+}
+
+.att-sync-cal-btn:hover {
+  border-color: var(--low);
+  background: var(--low-bg);
+}
+
+.att-toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-alt);
+  cursor: pointer;
+}
+
+.att-toggle-row input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.att-toggle-row strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.att-toggle-row small {
+  font-size: 0.79rem;
+  line-height: 1.4;
 }
 
 .att-quick-actions {

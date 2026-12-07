@@ -32,8 +32,11 @@ function Planner({ user, theme, setTheme }) {
   const [page, setPage] = useState('dashboard')
   const [modal, setModal] = useState(null) // { task?, date }
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const { tasks, loading, dbError, add, update, remove } = useTasks(user.uid)
-  const attendance = useAttendance(user.uid)
+  const { tasks, loading, dbError, add, update, upsert, remove } = useTasks(user.uid)
+  const attendance = useAttendance(user.uid, {
+    upsertTask: upsert,
+    removeTask: remove,
+  })
 
   const today = todayStr()
   const pendingTodayCount = tasks.filter(
@@ -171,6 +174,7 @@ function Planner({ user, theme, setTheme }) {
               {page === 'attendance' && (
                 <Attendance
                   attendance={attendance}
+                  tasks={tasks}
                   onNavigate={navigate}
                 />
               )}
