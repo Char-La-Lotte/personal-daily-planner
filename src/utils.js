@@ -24,6 +24,7 @@ export const DEFAULT_WORK_CONFIG = {
   breakHours: 1,
   gracePeriodMinutes: 15,
   targetWorkHours: 8,
+  autoSyncToCalendar: true,
 }
 
 export const ATTENDANCE_STATUSES = {
@@ -141,6 +142,76 @@ export function evaluateAttendance({ checkInTime, checkOutTime, leaveType = 'non
     lateMinutes,
     earlyMinutes,
     overtimeHours,
+  }
+}
+
+export function attendanceTaskId(date) {
+  return `attendance_${date}`
+}
+
+export function buildAttendanceTask(record) {
+  if (!record?.date) return null
+  const {
+    date,
+    checkInTime = '',
+    checkOutTime = '',
+    leaveType = 'none',
+    note = '',
+    status = 'on_time',
+    actualHours = 0,
+    workUnits = 0,
+    lateMinutes = 0,
+    earlyMinutes = 0,
+    overtimeHours = 0,
+  } = record
+
+  const cleanNote = (note || '').trim()
+  const statusLabel = ATTENDANCE_STATUSES[status] || 'Đã chấm công'
+
+  if (leaveType && leaveType !== 'none') {
+    const summary = `Chấm công: ${statusLabel} (${workUnits} công)`
+    return {
+      title: `${statusLabel} (${workUnits} công)`,
+      description: cleanNote ? `${cleanNote}\n${summary}` : summary,
+      date,
+      startTime: '',
+      endTime: '',
+      priority: 'medium',
+      status: 'completed',
+      category: 'work',
+      source: 'attendance',
+    }
+  }
+
+  if (!checkInTime && !checkOutTime) return null
+
+  const hasBoth = Boolean(checkInTime && checkOutTime)
+  const flags = []
+  if (lateMinutes > 0) flags.push(`Muộn ${lateMinutes}p`)
+  if (earlyMinutes > 0) flags.push(`Về sớm ${earlyMinutes}p`)
+  if (overtimeHours > 0) flags.push(`+${overtimeHours}h OT`)
+
+  const title = hasBoth
+    ? `Đi làm • ${statusLabel} (${workUnits} công)`
+    : `Đang làm việc • Vào ca ${checkInTime}${lateMinutes > 0 ? ` (Muộn ${lateMinutes}p)` : ''}`
+
+  const summaryParts = hasBoth
+    ? [`Chấm công: ${checkInTime} – ${checkOutTime}`, `${actualHours}h (${workUnits} công)`]
+    : [`Đã vào ca lúc ${checkInTime}`, statusLabel]
+  if (flags.length > 0 && hasBoth) summaryParts.push(flags.join(', '))
+
+  const summary = summaryParts.join(' • ')
+
+  return {
+    title,
+    description: cleanNote ? `${cleanNote}\n${summary}` : summary,
+    date,
+    startTime: checkInTime || '',
+    endTime: checkOutTime || '',
+    priority: 'medium',
+    status: hasBoth ? 'completed' : 'in_progress',
+    category: 'work',
+    source: 'attendance',
   }
 }
 

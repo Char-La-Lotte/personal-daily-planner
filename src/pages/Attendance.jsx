@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import {
-  AlertCircle, Briefcase, CalendarCheck, CheckCircle2, ChevronLeft, ChevronRight,
-  Clock, Download, FileSpreadsheet, LogIn, LogOut, RotateCcw, Settings as SettingsIcon,
-  Sparkles, Timer, Trash2,
+  AlertCircle, Briefcase, CalendarCheck, CalendarPlus, CheckCircle2, ChevronLeft, ChevronRight,
+  Download, FileSpreadsheet, LogIn, LogOut, RotateCcw, Settings as SettingsIcon,
+  Sparkles, StickyNote, Timer, Trash2,
 } from 'lucide-react'
 import {
   KpiBarsGraphic, KpiHourglassGraphic, KpiWaveGraphic,
 } from '../components/Icons'
 import {
-  ATTENDANCE_STATUSES, WEEKDAYS, countStandardWorkDaysInMonth,
+  ATTENDANCE_STATUSES, WEEKDAYS, attendanceTaskId, countStandardWorkDaysInMonth,
   evaluateAttendance, fmt, getWeekdayCode, monthGrid, nowTimeStr, pad, todayStr,
 } from '../utils'
 
@@ -22,8 +22,8 @@ const DAY_NAMES_FULL = {
   CN: 'Chủ Nhật',
 }
 
-export default function Attendance({ attendance, onNavigate }) {
-  const { workConfig, records, upsertRecord, removeRecord } = attendance
+export default function Attendance({ attendance, tasks = [], onNavigate }) {
+  const { workConfig, records, upsertRecord, removeRecord, syncRecordsToCalendar } = attendance
   const today = todayStr()
 
   const [now, setNow] = useState(() => new Date())
@@ -31,6 +31,9 @@ export default function Attendance({ attendance, onNavigate }) {
   const [selected, setSelected] = useState(today)
   const [filterMode, setFilterMode] = useState('all')
   const [saveToast, setSaveToast] = useState('')
+  const [formError, setFormError] = useState('')
+  const [quickToast, setQuickToast] = useState('')
+  const [quickNote, setQuickNote] = useState(() => records[today]?.note || '')
 
   // Đồng hồ thời gian thực
   useEffect(() => {
@@ -57,14 +60,26 @@ export default function Attendance({ attendance, onNavigate }) {
       note: rec?.note || '',
     })
     setSaveToast('')
+    setFormError('')
   }, [selected, records])
 
   const todayRecord = records[today] || null
+  const autoSyncEnabled = workConfig.autoSyncToCalendar !== false
+
+  useEffect(() => {
+    setQuickNote(todayRecord?.note || '')
+  }, [todayRecord?.note])
+
   const todayWeekCode = getWeekdayCode(today)
   const isTodayWorkDay = workConfig.workDays.includes(todayWeekCode)
 
   const clockStr = `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
   const currentHM = `${pad(now.getHours())}:${pad(now.getMinutes())}`
+
+  const showQuickToast = (message) => {
+    setQuickToast(message)
+    setTimeout(() => setQuickToast(''), 3200)
+  }
 
   // Thao tác Check-in / Check-out 1 chạm cho hôm nay
   const handleQuickCheckIn = async () => {
@@ -72,8 +87,14 @@ export default function Attendance({ attendance, onNavigate }) {
     await upsertRecord(today, {
       checkInTime: time,
       leaveType: 'none',
+      note: quickNote.trim(),
     })
     setSelected(today)
+    showQuickToast(
+      autoSyncEnabled
+        ? `Đã chấm công vào ca (${time}) & thêm vào Lịch tháng!`
+        : `Đã chấm công vào ca (${time})!`
+    )
   }
 
   const handleQuickCheckOut = async () => {
@@ -82,8 +103,14 @@ export default function Attendance({ attendance, onNavigate }) {
       checkInTime: todayRecord?.checkInTime || workConfig.startTime,
       checkOutTime: time,
       leaveType: 'none',
+      note: quickNote.trim(),
     })
     setSelected(today)
+    showQuickToast(
+      autoSyncEnabled
+        ? `Đã chấm công tan ca (${time}) & cập nhật Lịch tháng!`
+        : `Đã chấm công tan ca (${time})!`
+    )
   }
 
   // Tính toán thống kê cho tháng đang xem
@@ -95,6 +122,21 @@ export default function Attendance({ attendance, onNavigate }) {
   const monthRecords = Object.values(records)
     .filter((r) => r.date && r.date.startsWith(monthPrefix))
     .sort((a, b) => b.date.localeCompare(a.date))
+
+  const existingTaskIds = new Set(tasks.map((t) => t.id))
+  const unsyncedMonthRecords = monthRecords.filter(
+    (r) =>
+      (r.checkInTime || r.checkOutTime || (r.leaveType && r.leaveType !== 'none')) &&
+      !existingTaskIds.has(attendanceTaskId(r.date))
+  )
+
+  const handleSyncMonthToCalendar = async () => {
+    if (!syncRecordsToCalendar || unsyncedMonthRecords.length === 0) return
+    const count = await syncRecordsToCalendar(unsyncedMonthRecords)
+    if (count > 0) {
+      showQuickToast(`Đã đồng bộ ${count} ngày chấm công lên Lịch tháng!`)
+    }
+  }
 
   const totalWorkUnits = Number(
     monthRecords.reduce((sum, r) => sum + (Number(r.workUnits) || 0), 0).toFixed(2)
@@ -125,14 +167,30 @@ export default function Attendance({ attendance, onNavigate }) {
 
   const handleSaveManual = async (e) => {
     e.preventDefault()
+    setFormError('')
+    if (form.leaveType === 'none') {
+      if (!form.checkInTime && !form.checkOutTime) {
+        setFormError('Vui lòng nhập giờ vào/ra hoặc chọn hình thức nghỉ phép.')
+        return
+      }
+      if (form.checkInTime && form.checkOutTime && form.checkOutTime < form.checkInTime) {
+        setFormError('Giờ ra phải lớn hơn hoặc bằng giờ vào.')
+        return
+      }
+    }
+
     await upsertRecord(selected, {
       checkInTime: form.leaveType === 'none' ? form.checkInTime : '',
       checkOutTime: form.leaveType === 'none' ? form.checkOutTime : '',
       leaveType: form.leaveType,
       note: form.note.trim(),
     })
-    setSaveToast('Đã lưu dữ liệu chấm công!')
-    setTimeout(() => setSaveToast(''), 2500)
+    setSaveToast(
+      autoSyncEnabled
+        ? 'Đã lưu chấm công & tự động cập nhật vào Lịch tháng!'
+        : 'Đã lưu dữ liệu chấm công!'
+    )
+    setTimeout(() => setSaveToast(''), 3000)
   }
 
   const handleFillStandardTime = () => {
@@ -203,6 +261,17 @@ export default function Attendance({ attendance, onNavigate }) {
           </p>
         </div>
         <div className="toolbar">
+          {unsyncedMonthRecords.length > 0 && (
+            <button
+              type="button"
+              className="btn att-sync-cal-btn"
+              onClick={handleSyncMonthToCalendar}
+              title="Đồng bộ các ngày đã chấm công trong tháng này sang Lịch tháng"
+            >
+              <CalendarPlus size={16} />
+              <span>Đồng bộ sang Lịch ({unsyncedMonthRecords.length})</span>
+            </button>
+          )}
           <button
             type="button"
             className="btn"
@@ -285,6 +354,22 @@ export default function Attendance({ attendance, onNavigate }) {
             </div>
           </div>
 
+          <div className="att-quick-note-wrap">
+            <StickyNote size={16} className="att-quick-note-icon" />
+            <input
+              type="text"
+              className="att-quick-note-input"
+              placeholder={
+                autoSyncEnabled
+                  ? 'Ghi chú nhanh hôm nay (tự lưu vào Lịch tháng khi điểm danh)…'
+                  : 'Ghi chú nhanh cho buổi chấm công hôm nay…'
+              }
+              value={quickNote}
+              onChange={(e) => setQuickNote(e.target.value)}
+              maxLength={250}
+            />
+          </div>
+
           <div className="att-quick-actions">
             {!todayRecord?.checkInTime ? (
               <button
@@ -309,13 +394,35 @@ export default function Attendance({ attendance, onNavigate }) {
                 type="button"
                 className="btn att-update-checkout-btn"
                 onClick={handleQuickCheckOut}
-                title="Cập nhật lại giờ tan ca theo thời điểm hiện tại"
+                title="Cập nhật lại giờ tan ca & ghi chú theo thời điểm hiện tại"
               >
                 <RotateCcw size={17} />
                 <span>Cập nhật giờ ra ({currentHM})</span>
               </button>
             )}
           </div>
+
+          {quickToast ? (
+            <div className="att-quick-toast fade-in">
+              <span>{quickToast}</span>
+              {autoSyncEnabled && onNavigate && (
+                <button
+                  type="button"
+                  className="att-quick-toast-link"
+                  onClick={() => onNavigate('calendar')}
+                >
+                  Xem Lịch tháng →
+                </button>
+              )}
+            </div>
+          ) : (
+            autoSyncEnabled && (
+              <p className="att-sync-hint">
+                <CalendarPlus size={14} />
+                <span>Tự động thêm hành động kèm ghi chú vào Lịch tháng khi điểm danh.</span>
+              </p>
+            )
+          )}
         </div>
       </section>
 
@@ -554,6 +661,7 @@ export default function Attendance({ attendance, onNavigate }) {
               )}
             </div>
 
+            {formError && <p className="error" style={{ margin: 0 }}>{formError}</p>}
             {saveToast && <p className="att-save-toast">{saveToast}</p>}
           </form>
         </section>

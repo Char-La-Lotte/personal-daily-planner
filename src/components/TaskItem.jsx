@@ -1,4 +1,4 @@
-import { Clock, Pencil, Trash2 } from 'lucide-react'
+import { CalendarCheck, Clock, Pencil, Trash2 } from 'lucide-react'
 import { CATEGORIES, PRIORITIES } from '../utils'
 
 export default function TaskItem({ task, onToggle, onEdit, onDelete, showDate }) {
@@ -32,6 +32,12 @@ export default function TaskItem({ task, onToggle, onEdit, onDelete, showDate })
             {showDate && `${task.date.split('-').slice(1).reverse().join('/')} · `}
             {timeLabel}
           </span>
+          {task.source === 'attendance' && (
+            <span className="att-source-badge">
+              <CalendarCheck size={11} />
+              Chấm công
+            </span>
+          )}
           {task.category && CATEGORIES[task.category] && (
             <span className="cat-badge">{CATEGORIES[task.category]}</span>
           )}
