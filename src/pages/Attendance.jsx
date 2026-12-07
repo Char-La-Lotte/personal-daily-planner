@@ -320,13 +320,13 @@ export default function Attendance({ attendance, onNavigate }) {
       </section>
 
       {/* 3 THẺ KPI THỐNG KÊ CÔNG TRONG THÁNG */}
-      <div className="kpi-row fade-up delay-1">
+      <div className="kpi-row att-kpi-row fade-up delay-1">
         <div className="kpi-box blue">
           <div className="kpi-icon blue">
             <Briefcase size={24} strokeWidth={2.4} />
           </div>
           <div className="kpi-info">
-            <strong>{totalWorkUnits} <small style={{ fontSize: '0.95rem', fontWeight: 600, opacity: 0.75 }}>/ {standardMonthDays}</small></strong>
+            <strong>{totalWorkUnits} <small className="kpi-sub-val">/ {standardMonthDays}</small></strong>
             <span>Tổng ngày công tháng {viewMonth + 1}</span>
           </div>
           <KpiWaveGraphic />
@@ -401,21 +401,26 @@ export default function Attendance({ attendance, onNavigate }) {
 
               let statusClass = ''
               let badgeText = ''
+              let shortBadge = ''
 
               if (rec) {
                 if (['paid_leave', 'half_leave', 'unpaid_leave'].includes(rec.status)) {
                   statusClass = 'att-leave'
                   badgeText = rec.workUnits > 0 ? `Phép (${rec.workUnits}c)` : 'Nghỉ KL'
+                  shortBadge = rec.workUnits > 0 ? 'Phép' : 'KL'
                 } else if (rec.workUnits >= 1 && rec.status === 'on_time') {
                   statusClass = 'att-full'
                   badgeText = '1.0 công'
+                  shortBadge = '1c'
                 } else if (rec.workUnits > 0 || rec.checkInTime) {
                   statusClass = 'att-warn'
                   badgeText = rec.checkOutTime ? `${rec.workUnits} công` : `Vào ${rec.checkInTime}`
+                  shortBadge = rec.checkOutTime ? `${rec.workUnits}c` : 'Vào'
                 }
               } else if (isPastWorkDay && isCurrentMonth) {
                 statusClass = 'att-absent'
                 badgeText = 'Vắng'
+                shortBadge = 'Vắng'
               } else if (!isScheduledWorkDay) {
                 statusClass = 'att-off'
               }
@@ -428,7 +433,12 @@ export default function Attendance({ attendance, onNavigate }) {
                   onClick={() => setSelected(key)}
                 >
                   <span className="att-cell-day">{d.getDate()}</span>
-                  {badgeText && <small className="att-cell-badge">{badgeText}</small>}
+                  {badgeText && (
+                    <small className="att-cell-badge">
+                      <span className="att-badge-full">{badgeText}</span>
+                      <span className="att-badge-short">{shortBadge}</span>
+                    </small>
+                  )}
                 </button>
               )
             })}
@@ -550,7 +560,7 @@ export default function Attendance({ attendance, onNavigate }) {
       </div>
 
       {/* BẢNG CHI TIẾT LỊCH SỬ CHẤM CÔNG TRONG THÁNG */}
-      <section className="card fade-up delay-2" style={{ marginTop: 18 }}>
+      <section className="card fade-up delay-2">
         <div className="card-head" style={{ marginBottom: 14, flexWrap: 'wrap', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <FileSpreadsheet size={20} style={{ color: 'var(--accent)' }} />
@@ -585,53 +595,89 @@ export default function Attendance({ attendance, onNavigate }) {
         {filteredMonthRecords.length === 0 ? (
           <p className="empty">Chưa có bản ghi chấm công nào trong mục này.</p>
         ) : (
-          <div className="att-table-wrap">
-            <table className="att-table">
-              <thead>
-                <tr>
-                  <th>Ngày</th>
-                  <th>Thứ</th>
-                  <th>Giờ vào</th>
-                  <th>Giờ ra</th>
-                  <th>Thực tế</th>
-                  <th>Số công</th>
-                  <th>Trạng thái</th>
-                  <th>Ghi chú</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredMonthRecords.map((r) => {
-                  const wCode = getWeekdayCode(r.date)
-                  return (
-                    <tr
-                      key={r.date}
-                      className={r.date === selected ? 'active-row' : ''}
-                      onClick={() => setSelected(r.date)}
-                      style={{ cursor: 'pointer' }}
-                    >
-                      <td><strong>{r.date.split('-').reverse().join('/')}</strong></td>
-                      <td>{DAY_NAMES_FULL[wCode]}</td>
-                      <td>{r.checkInTime || '--:--'}</td>
-                      <td>{r.checkOutTime || '--:--'}</td>
-                      <td>{r.actualHours ?? 0}h</td>
-                      <td>
-                        <span className={`att-unit-pill ${r.workUnits >= 1 ? 'full' : r.workUnits > 0 ? 'half' : 'zero'}`}>
-                          {r.workUnits ?? 0} công
-                        </span>
-                      </td>
-                      <td>
-                        <span className={`att-status-badge ${r.status}`}>
-                          {ATTENDANCE_STATUSES[r.status] || r.status}
-                          {r.lateMinutes > 0 ? ` (${r.lateMinutes}p)` : ''}
-                        </span>
-                      </td>
-                      <td className="att-note-cell">{r.note || '—'}</td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+          <>
+            <div className="att-table-wrap">
+              <table className="att-table">
+                <thead>
+                  <tr>
+                    <th>Ngày</th>
+                    <th>Thứ</th>
+                    <th>Giờ vào</th>
+                    <th>Giờ ra</th>
+                    <th>Thực tế</th>
+                    <th>Số công</th>
+                    <th>Trạng thái</th>
+                    <th>Ghi chú</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredMonthRecords.map((r) => {
+                    const wCode = getWeekdayCode(r.date)
+                    return (
+                      <tr
+                        key={r.date}
+                        className={r.date === selected ? 'active-row' : ''}
+                        onClick={() => setSelected(r.date)}
+                        style={{ cursor: 'pointer' }}
+                      >
+                        <td><strong>{r.date.split('-').reverse().join('/')}</strong></td>
+                        <td>{DAY_NAMES_FULL[wCode]}</td>
+                        <td>{r.checkInTime || '--:--'}</td>
+                        <td>{r.checkOutTime || '--:--'}</td>
+                        <td>{r.actualHours ?? 0}h</td>
+                        <td>
+                          <span className={`att-unit-pill ${r.workUnits >= 1 ? 'full' : r.workUnits > 0 ? 'half' : 'zero'}`}>
+                            {r.workUnits ?? 0} công
+                          </span>
+                        </td>
+                        <td>
+                          <span className={`att-status-badge ${r.status}`}>
+                            {ATTENDANCE_STATUSES[r.status] || r.status}
+                            {r.lateMinutes > 0 ? ` (${r.lateMinutes}p)` : ''}
+                          </span>
+                        </td>
+                        <td className="att-note-cell">{r.note || '—'}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="att-mobile-list">
+              {filteredMonthRecords.map((r) => {
+                const wCode = getWeekdayCode(r.date)
+                return (
+                  <button
+                    key={r.date}
+                    type="button"
+                    className={`att-mobile-item ${r.date === selected ? 'active-row' : ''}`}
+                    onClick={() => setSelected(r.date)}
+                  >
+                    <div className="att-mobile-item-top">
+                      <div className="att-mobile-date">
+                        <strong>{r.date.split('-').reverse().join('/')}</strong>
+                        <span>{DAY_NAMES_FULL[wCode]}</span>
+                      </div>
+                      <span className={`att-unit-pill ${r.workUnits >= 1 ? 'full' : r.workUnits > 0 ? 'half' : 'zero'}`}>
+                        {r.workUnits ?? 0} công
+                      </span>
+                    </div>
+                    <div className="att-mobile-item-mid">
+                      <span className="att-mobile-times">
+                        {r.checkInTime || '--:--'} – {r.checkOutTime || '--:--'} ({r.actualHours ?? 0}h)
+                      </span>
+                      <span className={`att-status-badge ${r.status}`}>
+                        {ATTENDANCE_STATUSES[r.status] || r.status}
+                        {r.lateMinutes > 0 ? ` (${r.lateMinutes}p)` : ''}
+                      </span>
+                    </div>
+                    {r.note && <p className="att-mobile-note">{r.note}</p>}
+                  </button>
+                )
+              })}
+            </div>
+          </>
         )}
       </section>
     </div>
