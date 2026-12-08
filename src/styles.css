@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --bg: #f3f6fb;
   --surface: #ffffff;
   --surface-alt: #f8fafc;
@@ -45,6 +46,7 @@
 }
 
 [data-theme='dark'] {
+  color-scheme: dark;
   --bg: #0b1120;
   --surface: #151f32;
   --surface-alt: #1e293b;
@@ -109,6 +111,49 @@ body {
 button, input, select, textarea {
   font: inherit;
   color: inherit;
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 0.72;
+}
+
+/* Custom sleek scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+/* Unified custom select arrow */
+.modal select,
+.att-field select,
+.filter-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 15px 15px;
+  text-overflow: ellipsis;
 }
 
 button {
@@ -1033,6 +1078,11 @@ main {
   gap: 4px;
 }
 
+.weather-gps-btn:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+
 .weather-city-list {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1147,6 +1197,7 @@ main {
   font-weight: 700;
   line-height: 1.1;
   display: block;
+  font-variant-numeric: tabular-nums;
 }
 
 .kpi-sub-val {
@@ -1387,9 +1438,15 @@ main {
   font-weight: 600;
 }
 
+.segmented button:hover:not(.on) {
+  background: var(--line-soft);
+  color: var(--ink);
+}
+
 .segmented .on {
   background: var(--accent);
   color: #ffffff;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
 }
 
 /* ==================== SCHEDULE CARD & TASKS ==================== */
@@ -1450,9 +1507,20 @@ main {
   padding: 7px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--surface-alt);
+  background-color: var(--surface-alt);
   color: var(--ink);
   font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-input:focus, .filter-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.filter-select {
+  padding-right: 34px;
 }
 
 .filter-input {
@@ -1543,8 +1611,9 @@ main {
 }
 
 .task-desc {
-  margin: 2px 0 4px;
-  font-size: 0.8rem;
+  margin: 3px 0 5px;
+  font-size: 0.81rem;
+  line-height: 1.45;
   color: var(--muted);
   white-space: pre-wrap;
   word-break: break-word;
@@ -1904,6 +1973,19 @@ main {
   background: var(--accent);
   color: var(--accent-ink);
   border-color: var(--accent-hover);
+  box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.45);
+}
+
+.cal-d.today.sel {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55), 0 6px 16px -4px rgba(37, 99, 235, 0.45);
+}
+
+.cal-d.sel .dots b {
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.8);
+}
+
+.cal-d.sel .dots em {
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .dots {
@@ -1961,16 +2043,23 @@ main {
 
 .bar-fill {
   width: 100%;
+  max-width: 44px;
   background: linear-gradient(180deg, #60a5fa, #2563eb);
-  border-radius: 8px 8px 0 0;
+  border-radius: 8px 8px 3px 3px;
   min-height: 4px;
-  transition: height 0.4s ease;
+  transition: height 0.4s ease, filter 0.2s ease, transform 0.2s ease;
+}
+
+.bar:hover .bar-fill {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
 }
 
 .bar-val {
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .meter {
@@ -1982,6 +2071,7 @@ main {
   justify-content: space-between;
   font-size: 0.9rem;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .track {
@@ -2007,8 +2097,8 @@ main {
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.5);
-  backdrop-filter: blur(4px);
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(5px);
   display: grid;
   place-items: center;
   padding: 16px;
@@ -2022,54 +2112,106 @@ main {
   border-radius: var(--radius-lg);
   padding: 22px 24px;
   width: 100%;
-  max-width: 540px;
+  max-width: 560px;
   display: flex;
   flex-direction: column;
   gap: 14px;
   max-height: 90dvh;
   overflow: hidden;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.38);
   animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .modal-body {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 13px;
   overflow-y: auto;
-  padding-right: 2px;
+  overflow-x: hidden;
+  padding: 3px 4px 4px 3px;
 }
 
 .modal-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 10px;
+  gap: 12px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--line-soft);
+}
+
+.modal-head h2 {
+  font-size: 1.12rem;
 }
 
 .modal label {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  font-size: 0.85rem;
+  gap: 6px;
+  font-size: 0.84rem;
   font-weight: 600;
   color: var(--muted);
   flex: 1;
+  min-width: 0;
+  width: 100%;
 }
 
 .modal input, .modal select, .modal textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 40px;
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--surface-alt);
+  background-color: var(--surface-alt);
   color: var(--ink);
   font-weight: 500;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.modal input:hover:not(:disabled),
+.modal select:hover:not(:disabled),
+.modal textarea:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+.modal input:focus,
+.modal select:focus,
+.modal textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  background-color: var(--surface);
+}
+
+.modal textarea {
+  resize: vertical;
+  min-height: 82px;
+  max-height: 220px;
+  line-height: 1.5;
+}
+
+.modal select {
+  padding-right: 34px;
 }
 
 .row {
   display: flex;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+}
+
+.row-datetime {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.row-selects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -2077,7 +2219,7 @@ main {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
-  margin-top: 6px;
+  margin-top: 4px;
   padding-top: 12px;
   border-top: 1px solid var(--line-soft);
 }
@@ -2798,7 +2940,8 @@ main {
     gap: 8px;
   }
   .row-selects select {
-    padding: 6px;
+    padding: 6px 26px 6px 8px;
+    background-position: right 6px center;
     font-size: 0.85rem;
   }
   .modal-foot {
@@ -3139,6 +3282,11 @@ main {
   border: 1px solid var(--line);
   background: var(--surface-alt);
   cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.att-toggle-row:hover {
+  border-color: var(--accent);
 }
 
 .att-toggle-row input[type='checkbox'] {
@@ -3379,20 +3527,30 @@ main {
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--muted);
+  min-width: 0;
 }
 
 .att-field input,
 .att-field select,
 .att-field textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 40px;
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
-  background: var(--surface-alt);
+  background-color: var(--surface-alt);
   color: var(--ink);
   font-weight: 500;
   outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.att-field input:hover,
+.att-field select:hover,
+.att-field textarea:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
 }
 
 .att-field input:focus,
@@ -3400,6 +3558,18 @@ main {
 .att-field textarea:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
+  background-color: var(--surface);
+}
+
+.att-field textarea {
+  resize: vertical;
+  min-height: 74px;
+  max-height: 200px;
+  line-height: 1.5;
+}
+
+.att-field select {
+  padding-right: 34px;
 }
 
 .att-time-grid {
@@ -3433,6 +3603,12 @@ main {
   max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.att-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .att-mobile-list {
@@ -3449,6 +3625,10 @@ main {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.att-mobile-item:hover {
+  border-color: var(--accent);
 }
 
 .att-mobile-item.active-row {
@@ -3616,6 +3796,11 @@ main {
   font-weight: 700;
   font-size: 0.86rem;
   padding: 0 12px;
+}
+
+.workday-chip:hover:not(.active) {
+  border-color: var(--accent);
+  color: var(--ink);
 }
 
 .workday-chip.active {
